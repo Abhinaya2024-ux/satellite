@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AAROHAN — Mission Control &amp; Launch Window Optimiser</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <a href="/" class="brand-emblem" title="Back to AAROHAN Overview">
+        <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+          <circle cx="18" cy="18" r="14" stroke="url(#orbGrad)" stroke-width="1.6" stroke-dasharray="3 2"/>
+          <ellipse cx="18" cy="18" rx="16" ry="6.5" transform="rotate(-32 18 18)" stroke="#38bdf8" stroke-width="1.6"/>
+          <path d="M18 6 L21.5 23 L18 20 L14.5 23 Z" fill="#f8fafc"/>
+          <circle cx="29" cy="11" r="2.3" fill="#34d399"/>
+          <defs>
+            <linearGradient id="orbGrad" x1="4" y1="4" x2="32" y2="32">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#34d399"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </a>
+      <div>
+        <div class="brand-title-row">
+          <span class="brand-name">AAROHAN</span>
+        </div>
+        <p class="subtitle">Satellite Launch Trajectory &amp; Launch Window Optimisation • Physics-Grounded Decision Support</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <a href="/" class="btn-outline">← Overview</a>
+      <div id="catalogueBadge" class="status-pill">
+        <span class="pulse-dot"></span>
+        <span>Catalogue: Loading...</span>
+      </div>
+      <div id="runtimeBadge" class="status-pill muted">Standby</div>
+      <button id="exportReportBtn" class="btn-outline" title="Download full simulation &amp; validation JSON report">
+        Export JSON
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Sidebar: Mission Configuration -->
+    <aside class="controls-panel">
+      <section class="card scenario-card">
+        <div class="card-head">
+          <h2>Quick Scenarios</h2>
+        </div>
+        <div class="scenario-chips">
+          <button class="chip-btn active" data-scenario="sriharikota_sso">Sriharikota 500km SSO</button>
+          <button class="chip-btn" data-scenario="cape_iss">Cape Canaveral ISS</button>
+          <button class="chip-btn" data-scenario="kourou_polar">Kourou 700km Polar</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="step-num">01</span>
+          <h2>Launch Site &amp; Corridor</h2>
+        </div>
+        <label class="field">
+          <span class="field-label">Launch Complex Preset</span>
+          <select id="siteSelect"></select>
+        </label>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label">Latitude (°N)</span>
+            <input id="latDeg" type="number" step="0.01" />
+          </label>
+          <label class="field">
+            <span class="field-label">Longitude (°E)</span>
+            <input id="lonDeg" type="number" step="0.01" />
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label">Min Azimuth (°)</span>
+            <input id="minAzDeg" type="number" step="1" />
+          </label>
+          <label class="field">
+            <span class="field-label">Max Azimuth (°)</span>
+            <input id="maxAzDeg" type="number" step="1" />
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="step-num">02</span>
+          <h2>Target Orbit &amp; Window</h2>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label">Altitude (km)</span>
+            <input id="targetAltKm" type="number" step="10" min="180" max="2000" />
+          </label>
+          <label class="field">
+            <span class="field-label">Inclination (°)</span>
+            <input id="targetIncDeg" type="number" step="0.1" min="0" max="180" />
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label">Target RAAN (°)</span>
+            <input id="targetRaanDeg" type="number" step="1" min="0" max="360" />
+          </label>
+          <label class="field">
+            <span class="field-label">Window Span (hr)</span>
+            <input id="windowHours" type="number" step="1" min="4" max="72" />
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">Launch Range Start (UTC)</span>
+          <input id="launchStartIso" type="text" class="mono-input" />
+        </label>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="step-num">03</span>
+          <h2>Vehicle, Safety &amp; Monte Carlo</h2>
+        </div>
+        <label class="field">
+          <span class="field-label">Launch Vehicle Class</span>
+          <select id="vehicleSelect"></select>
+        </label>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label">Safety d<sub>safe</sub> (km)</span>
+            <input id="dSafeKm" type="number" step="1" min="1" max="500" />
+          </label>
+          <label class="field">
+            <span class="field-label">MC Samples (N)</span>
+            <input id="mcSamples" type="number" step="10" min="10" max="200" />
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="field">
+            <span class="field-label">Timing σ<sub>t</sub> (s)</span>
+            <input id="sigmaTimeS" type="number" step="5" min="5" max="300" />
+          </label>
+          <label class="field">
+            <span class="field-label">Insertion σ<sub>r</sub> (km)</span>
+            <input id="sigmaPosKm" type="number" step="0.5" min="0.2" max="20" />
+          </label>
+        </div>
+
+        <div class="weights-box">
+          <div class="weights-title">Optimisation Cost Weights</div>
+          <div class="weight-row">
+            <div class="weight-head"><span>Propellant (w₁)</span><strong id="w1Val" class="mono">0.35</strong></div>
+            <input id="wFuel" type="range" min="0" max="1" step="0.05" value="0.35" />
+          </div>
+          <div class="weight-row">
+            <div class="weight-head"><span>Insertion Accuracy (w₂)</span><strong id="w2Val" class="mono">0.35</strong></div>
+            <input id="wIns" type="range" min="0" max="1" step="0.05" value="0.35" />
+          </div>
+          <div class="weight-row">
+            <div class="weight-head"><span>Separation Margin (w₃)</span><strong id="w3Val" class="mono">0.30</strong></div>
+            <input id="wSep" type="range" min="0" max="1" step="0.05" value="0.30" />
+          </div>
+        </div>
+      </section>
+
+      <div class="actions-stack">
+        <button id="runSimBtn" class="btn-primary">
+          <span class="btn-glow"></span>
+          Run AAROHAN Optimisation
+        </button>
+        <div class="grid-2">
+          <button id="refreshCatBtn" class="btn-secondary">Refresh CelesTrak GP</button>
+          <button id="runValBtn" class="btn-secondary">Validation Suite</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Stage -->
+    <section class="main-stage">
+      <!-- Hero 3D Viewport -->
+      <div class="globe-section card">
+        <div class="globe-header">
+          <div class="globe-title-block">
+            <h2>3D Orbital &amp; Ascent Visualisation <span class="frame-tag">ECI J2000</span></h2>
+            <span id="globeSubtext" class="muted-text">Drag to orbit • Scroll to zoom • Select any candidate row to compare trajectories</span>
+          </div>
+          <div class="globe-controls">
+            <button id="playPauseBtn" class="btn-mini primary-mini">▶ Play</button>
+            <button id="speedBtn" class="btn-mini mono" title="Playback speed">1×</button>
+            <button id="focusSiteBtn" class="btn-mini">Focus Site</button>
+            <button id="resetCamBtn" class="btn-mini">Reset</button>
+            <label class="inline-check"><input id="autoRotateChk" type="checkbox" checked /> Spin</label>
+            <label class="inline-check"><input id="showCatChk" type="checkbox" checked /> Catalogue</label>
+            <label class="inline-check"><input id="showPlaneChk" type="checkbox" checked /> Target Plane</label>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="globeCanvas"></canvas>
+
+          <!-- Floating Telemetry HUD -->
+          <div class="hud-overlay" id="telemetryHud">
+            <div class="hud-item"><span>MISSION T+</span><strong id="hudTime" class="mono">0 s</strong></div>
+            <div class="hud-item"><span>ALTITUDE</span><strong id="hudAlt" class="mono">0.0 km</strong></div>
+            <div class="hud-item"><span>INERTIAL VEL</span><strong id="hudSpeed" class="mono">0.00 km/s</strong></div>
+            <div class="hud-item"><span>DYN PRESS q</span><strong id="hudQ" class="mono">0.0 kPa</strong></div>
+            <div class="hud-item"><span>FLIGHT PHASE</span><strong id="hudPhase" class="phase-pill">Standby</strong></div>
+          </div>
+
+          <!-- Floating Conjunction Callout -->
+          <div class="conjunction-hud" id="conjunctionHud">
+            <span class="conj-title">CLOSEST APPROACH</span>
+            <strong id="hudClosestObj">—</strong>
+            <span id="hudClosestDist" class="mono">— km</span>
+          </div>
+
+          <!-- Bottom Legend -->
+          <div class="legend-overlay">
+            <span><i class="dot stage1"></i> Stage 1 Ascent</span>
+            <span><i class="dot stage2"></i> Stage 2 Burn</span>
+            <span><i class="dot coast"></i> Orbit Coast</span>
+            <span><i class="dot plane"></i> Target Plane</span>
+            <span><i class="dot sat"></i> Catalogue Objects</span>
+            <span><i class="dot tca"></i> Closest Approach</span>
+          </div>
+        </div>
+
+        <div class="timeline-bar">
+          <span class="mono timeline-title">TIMELINE</span>
+          <input id="timeScrubber" type="range" min="0" max="100" value="0" />
+          <span id="timelineLabel" class="mono timeline-val">T+0 s</span>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="kpi-strip">
+        <div class="kpi-card accent-cyan">
+          <span class="kpi-label">Recommended Window</span>
+          <strong class="kpi-value mono" id="kpiWindow">—</strong>
+          <span class="kpi-sub" id="kpiWindowSub">Run simulation</span>
+        </div>
+        <div class="kpi-card accent-emerald">
+          <span class="kpi-label">Min Separation (d<sub>min</sub>)</span>
+          <strong class="kpi-value mono" id="kpiSep">—</strong>
+          <span class="kpi-sub" id="kpiSepSub">Nearest object</span>
+        </div>
+        <div class="kpi-card accent-purple">
+          <span class="kpi-label">Insertion Error (E<sub>ins</sub>)</span>
+          <strong class="kpi-value mono" id="kpiIns">—</strong>
+          <span class="kpi-sub" id="kpiInsSub">Target deviation</span>
+        </div>
+        <div class="kpi-card accent-amber">
+          <span class="kpi-label">Propellant Used</span>
+          <strong class="kpi-value mono" id="kpiFuel">—</strong>
+          <span class="kpi-sub" id="kpiFuelSub">Peak q</span>
+        </div>
+        <div class="kpi-card accent-blue">
+          <span class="kpi-label">MC P<sub>viol</sub> / Stability S</span>
+          <strong class="kpi-value mono" id="kpiMc">—</strong>
+          <span class="kpi-sub" id="kpiMcSub">Perturbation robustness</span>
+        </div>
+      </div>
+
+      <!-- Analytics Tabs -->
+      <div class="tabs-panel card">
+        <div class="tabs-nav">
+          <button class="tab-btn active" data-tab="explain">Explainable Recommendation</button>
+          <button class="tab-btn" data-tab="baselines">Baselines (B1–B3) &amp; Candidates</button>
+          <button class="tab-btn" data-tab="charts">Separation, Pareto &amp; Monte Carlo</button>
+          <button class="tab-btn" data-tab="validation">Validation &amp; CelesTrak GP</button>
+        </div>
+
+        <div id="tab-explain" class="tab-content active">
+          <div class="explain-grid">
+            <div class="explain-box">
+              <div class="explain-badge">DECISION RATIONALE</div>
+              <h3 id="explainHeadline">Recommendation Summary</h3>
+              <ul id="explainReasons" class="bullet-list"></ul>
+            </div>
+            <div class="explain-box">
+              <div class="explain-badge warn-badge">TRANSPARENCY &amp; SCOPE</div>
+              <h3>Assumptions &amp; Operational Limitations</h3>
+              <h4>Modelling Assumptions</h4>
+              <ul id="explainAssumptions" class="bullet-list"></ul>
+              <h4>Operational Limitations</h4>
+              <ul id="explainLimitations" class="bullet-list warning-list"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-baselines" class="tab-content">
+          <div class="section-header-row">
+            <h3>Comparison Against Baseline Planning Strategies (B1–B3)</h3>
+            <span class="muted-text">Evaluated under identical 3-DOF physics &amp; Monte Carlo perturbations</span>
+          </div>
+          <div class="table-scroll">
+            <table id="baselinesTable">
+              <thead>
+                <tr>
+                  <th>Strategy</th>
+                  <th>Window</th>
+                  <th>Launch UTC</th>
+                  <th>Propellant (t)</th>
+                  <th>E<sub>ins</sub></th>
+                  <th>d<sub>min</sub> (km)</th>
+                  <th>P<sub>viol</sub> (%)</th>
+                  <th>Cost J</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="section-header-row" style="margin-top: 18px;">
+            <h3>Evaluated Candidate Launch Plans</h3>
+            <span class="muted-text">Click any candidate row to load its 3D trajectory on the globe</span>
+          </div>
+          <div class="table-scroll">
+            <table id="candidatesTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Window</th>
+                  <th>Pitch (°)</th>
+                  <th>Orbit (km)</th>
+                  <th>Inc (°)</th>
+                  <th>Prop (t)</th>
+                  <th>E<sub>ins</sub></th>
+                  <th>d<sub>min</sub> (km)</th>
+                  <th>Nearest</th>
+                  <th>Status</th>
+                  <th>Cost J</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="tab-charts" class="tab-content">
+          <div class="charts-grid">
+            <div class="chart-box">
+              <div class="chart-head">
+                <h3>Close-Approach Separation d(t)</h3>
+                <span class="chart-tag">vs d<sub>safe</sub></span>
+              </div>
+              <canvas id="sepChart" width="520" height="260"></canvas>
+            </div>
+            <div class="chart-box">
+              <div class="chart-head">
+                <h3>Pareto Trade-off: Propellant vs d<sub>min</sub></h3>
+                <span class="chart-tag">Non-dominated front</span>
+              </div>
+              <canvas id="paretoChart" width="520" height="260"></canvas>
+            </div>
+            <div class="chart-box">
+              <div class="chart-head">
+                <h3>Monte Carlo Distribution (d<sub>min</sub>)</h3>
+                <span class="chart-tag">Perturbed samples</span>
+              </div>
+              <canvas id="mcChart" width="520" height="260"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div id="tab-validation" class="tab-content">
+          <div class="val-grid">
+            <div class="chart-box">
+              <div class="chart-head">
+                <h3>SGP4 vs Numerical (Two-Body + J₂) Error</h3>
+                <span class="chart-tag">Table 3 Metric 1–2</span>
+              </div>
+              <div id="propBenchSummary" class="val-summary">Click "Validation Suite" to run live propagator benchmarks.</div>
+              <canvas id="propChart" width="520" height="220"></canvas>
+            </div>
+            <div class="chart-box">
+              <div class="chart-head">
+                <h3>Synthetic Conjunction &amp; Hindcast Checks</h3>
+                <span class="chart-tag">Table 3 Metric 4</span>
+              </div>
+              <div id="synthSummary" class="val-summary">Pending validation run...</div>
+              <div id="hindcastSummary" class="val-summary"></div>
+            </div>
+          </div>
+
+          <div class="section-header-row" style="margin-top: 16px;">
+            <h3>Ingested CelesTrak GP Catalogue (Epoch &amp; Data-Age Check)</h3>
+            <span class="muted-text">Elements older than 72h are flagged STALE with widened uncertainty</span>
+          </div>
+          <div class="table-scroll">
+            <table id="catalogueTable">
+              <thead>
+                <tr>
+                  <th>NORAD ID</th>
+                  <th>Object Name</th>
+                  <th>Epoch (UTC)</th>
+                  <th>Inc (°)</th>
+                  <th>Mean Motion</th>
+                  <th>Age (hr)</th>
+                  <th>Uncertainty (km)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

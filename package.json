@@ -1,0 +1,21 @@
+{
+  "name": "aarohan-prototype",
+  "version": "0.1.0",
+  "description": "AAROHAN - Satellite Launch Trajectory and Launch Window Optimisation Prototype (GNITS-NRSC Hackathon 2026)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js",
+    "demo": "node src/cli-demo.js"
+  },
+  "keywords": [
+    "astrodynamics",
+    "launch-window",
+    "trajectory-optimization",
+    "sgp4",
+    "cola",
+    "monte-carlo"
+  ],
+  "license": "MIT"
+}

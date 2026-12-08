@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AAROHAN — Satellite Launch Trajectory &amp; Launch Window Optimisation</title>
+  <link rel="stylesheet" href="/landing.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
+  <header class="nav-wrap">
+    <nav class="navbar">
+      <a href="/" class="brand">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+            <circle cx="18" cy="18" r="14" stroke="url(#lOrbGrad)" stroke-width="1.6" stroke-dasharray="3 2"/>
+            <ellipse cx="18" cy="18" rx="16" ry="6.5" transform="rotate(-32 18 18)" stroke="#38bdf8" stroke-width="1.6"/>
+            <path d="M18 6 L21.5 23 L18 20 L14.5 23 Z" fill="#f8fafc"/>
+            <circle cx="29" cy="11" r="2.3" fill="#34d399"/>
+            <defs>
+              <linearGradient id="lOrbGrad" x1="4" y1="4" x2="32" y2="32">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#34d399"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-name">AAROHAN</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#architecture">Architecture</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#scenarios">Scenarios</a>
+        <a href="#scope">Scope</a>
+      </div>
+
+      <div class="nav-cta">
+        <span id="liveCatPill" class="cat-pill">
+          <span class="pulse-dot"></span>
+          <span>Catalogue Ready</span>
+        </span>
+        <a href="/app.html" class="btn-nav">Open Mission Control →</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow">PLANNING THE ASCENT • FINDING THE RIGHT MOMENT</div>
+        <h1>Optimise Satellite Launch Windows Under Real Orbital Uncertainty.</h1>
+        <p class="hero-desc">
+          <strong>AAROHAN</strong> combines launch-window sidereal geometry, 3-DOF point-mass ascent physics,
+          SGP4 &amp; numerical J<sub>2</sub> propagation, close-approach screening against live CelesTrak GP catalogues,
+          and Monte Carlo robustness analysis in one interactive 3D decision-support platform.
+        </p>
+
+        <div class="hero-actions">
+          <a href="/app.html" class="btn-hero-primary">Launch 3D Mission Control →</a>
+          <a href="/app.html?scenario=sriharikota_sso" class="btn-hero-secondary">Run Sriharikota 500 km SSO</a>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-item">
+            <strong class="mono">8 Blocks</strong>
+            <span>End-to-end astrodynamics pipeline</span>
+          </div>
+          <div class="metric-item">
+            <strong class="mono">&lt; 0.2 km</strong>
+            <span>SGP4 vs Numerical J₂ agreement (120m)</span>
+          </div>
+          <div class="metric-item">
+            <strong class="mono">B1 – B3</strong>
+            <span>Automated baseline benchmarking</span>
+          </div>
+          <div class="metric-item">
+            <strong class="mono">4 / 4</strong>
+            <span>Synthetic conjunction detection</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="visual-frame">
+          <canvas id="heroCanvas" width="540" height="460"></canvas>
+          <div class="visual-badge top-left">
+            <span>TARGET SHELL</span>
+            <strong class="mono">500 km • 97.4° SSO</strong>
+          </div>
+          <div class="visual-badge bottom-right">
+            <span>MONTE CARLO STABILITY</span>
+            <strong class="mono accent-green">Uncertainty-Aware Ranking</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Capabilities -->
+    <section id="capabilities" class="section">
+      <div class="section-head">
+        <span class="section-tag">CORE CAPABILITIES</span>
+        <h2>Built for Transparent, Quantitative Launch Planning</h2>
+        <p>Every recommendation shows trade-offs across propellant mass, insertion accuracy, separation margin, and Monte Carlo stability.</p>
+      </div>
+
+      <div class="cap-grid">
+        <article class="cap-card">
+          <div class="cap-icon cyan">01</div>
+          <h3>Planar Launch Windows</h3>
+          <p>Solves Local Sidereal Time and RAAN alignment equations across ascending and descending passes while enforcing range-safety azimuth corridors.</p>
+        </article>
+        <article class="cap-card">
+          <div class="cap-icon amber">02</div>
+          <h3>3-DOF Ascent Dynamics</h3>
+          <p>Integrates gravity, US Standard Atmosphere drag, Earth rotation velocity, and two-stage pitch steering to track propellant, Max-Q, and insertion error E<sub>ins</sub>.</p>
+        </article>
+        <article class="cap-card">
+          <div class="cap-icon purple">03</div>
+          <h3>Dual Orbit Propagation</h3>
+          <p>Propagates CelesTrak GP OMM catalogues with SGP4 and benchmarks against a numerical Two-Body + J<sub>2</sub> + Drag RK4 integrator with epoch staleness checks.</p>
+        </article>
+        <article class="cap-card">
+          <div class="cap-icon emerald">04</div>
+          <h3>TCA Screening &amp; Monte Carlo</h3>
+          <p>Applies coarse altitude filtering, cubic Hermite interpolation, golden-section TCA search, and Monte Carlo perturbations to measure P<sub>viol</sub> and stability S.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 8-Block Architecture -->
+    <section id="architecture" class="section">
+      <div class="section-head">
+        <span class="section-tag">SYSTEM ARCHITECTURE</span>
+        <h2>Eight-Block Planning Workflow</h2>
+        <p>From mission specification and live CelesTrak ingestion to explainable 3D visualisation.</p>
+      </div>
+
+      <div class="pipeline-grid">
+        <div class="pipe-node">
+          <span class="pipe-num">BLOCK 1</span>
+          <h4>Mission Input</h4>
+          <p>Launch site, target orbit, launch span, vehicle specs &amp; cost weights.</p>
+        </div>
+        <div class="pipe-node">
+          <span class="pipe-num">BLOCK 2</span>
+          <h4>Orbital Data Ingestion</h4>
+          <p>Live CelesTrak GP OMM JSON fetch, local caching &amp; data-age flags.</p>
+        </div>
+        <div class="pipe-node">
+          <span class="pipe-num">BLOCK 3</span>
+          <h4>Trajectory Generation</h4>
+          <p>RAAN window solver + 3-DOF RK4 ascent &amp; post-insertion coast.</p>
+        </div>
+        <div class="pipe-node">
+          <span class="pipe-num">BLOCK 4</span>
+          <h4>Orbital Prediction</h4>
+          <p>SGP4 baseline + Numerical J<sub>2</sub> comparison &amp; hindcast validation.</p>
+        </div>
+        <div class="pipe-node">
+          <span class="pipe-num">BLOCK 5</span>
+          <h4>Close-Approach Screening</h4>
+          <p>Altitude-band filter + fine TCA search for minimum separation d<sub>min</sub>.</p>
+        </div>
+        <div class="pipe-node">
+          <span class="pipe-num">BLOCK 6</span>
+          <h4>Optimisation &amp; Baselines</h4>
+          <p>Grid sweep + Nelder-Mead refinement, Pareto front &amp; B1–B3 comparison.</p>
+        </div>
+        <div class="pipe-node">
+          <span class="pipe-num">BLOCK 7</span>
+          <h4>Sensitivity Analysis</h4>
+          <p>Monte Carlo timing &amp; insertion dispersions for P<sub>viol</sub> and S.</p>
+        </div>
+        <div class="pipe-node highlight-node">
+          <span class="pipe-num">BLOCK 8</span>
+          <h4>3D Visualisation</h4>
+          <p>Interactive ECI globe, separation timelines &amp; explainable rationale.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scenarios -->
+    <section id="scenarios" class="section">
+      <div class="section-head">
+        <span class="section-tag">READY-TO-RUN SCENARIOS</span>
+        <h2>Launch Directly Into a Configured Mission</h2>
+        <p>Select any reference mission below to open Mission Control and run the full optimisation immediately.</p>
+      </div>
+
+      <div class="scenario-grid">
+        <a href="/app.html?scenario=sriharikota_sso" class="scenario-card">
+          <div class="scen-top">
+            <span class="scen-badge">SUN-SYNCHRONOUS</span>
+            <span class="mono scen-alt">500 km • 97.4°</span>
+          </div>
+          <h3>Sriharikota (SDSC SHAR) → SSO</h3>
+          <p>Evaluates Bay of Bengal southward corridor (35°–195° azimuth) using a PSLV-class 2-stage launcher.</p>
+          <span class="scen-link">Launch Simulation →</span>
+        </a>
+
+        <a href="/app.html?scenario=cape_iss" class="scenario-card">
+          <div class="scen-top">
+            <span class="scen-badge blue">ISS RENDEZVOUS</span>
+            <span class="mono scen-alt">420 km • 51.64°</span>
+          </div>
+          <h3>Cape Canaveral → ISS Orbit</h3>
+          <p>Analyses eastern Atlantic ascent opportunities aligned with the ISS orbital plane using a heavy LEO vehicle.</p>
+          <span class="scen-link">Launch Simulation →</span>
+        </a>
+
+        <a href="/app.html?scenario=kourou_polar" class="scenario-card">
+          <div class="scen-top">
+            <span class="scen-badge purple">POLAR EO</span>
+            <span class="mono scen-alt">700 km • 98.2°</span>
+          </div>
+          <h3>Guiana Space Centre → Polar EO</h3>
+          <p>Tests equatorial-site polar insertion and close-approach screening against high-inclination Earth observation shells.</p>
+          <span class="scen-link">Launch Simulation →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Scope -->
+    <section id="scope" class="section">
+      <div class="scope-banner">
+        <div>
+          <span class="section-tag warn">SIMULATION SCOPE &amp; LIMITATIONS</span>
+          <h3>Decision-Support Simulation Platform</h3>
+          <p>
+            AAROHAN is designed for mission planning, trade-off exploration, and educational astrodynamics analysis.
+            It relies on a simplified 3-DOF point-mass ascent model and public catalogue-grade GP element sets;
+            it does not replace operational Launch Collision Avoidance (COLA) processes or real-time range-safety tracking.
+          </p>
+        </div>
+        <a href="/app.html" class="btn-hero-primary">Open Mission Control →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>AAROHAN — Satellite Launch Trajectory &amp; Launch Window Optimisation</span>
+    <span class="mono">ECI J2000 • SGP4 + RK4 J₂ • Monte Carlo</span>
+  </footer>
+
+  <script type="module" src="/landing.js"></script>
+</body>
+</html>
